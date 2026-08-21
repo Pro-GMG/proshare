@@ -3,57 +3,241 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ProShare - Dosya Paylaşımı</title>
+    <title>ProShare - P2P Dosya Paylaşımı</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
-        .card { background: #1e293b; border-radius: 12px; padding: 24px; width: 100%; max-width: 480px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-        h1 { font-size: 1.5rem; margin-bottom: 1rem; color: #38bdf8; text-align: center; }
-        .status { padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 0.9rem; text-align: center; font-weight: bold; }
-        .status.connected { background: #065f46; color: #34d399; }
-        .status.disconnected { background: #881337; color: #fecdd3; }
-        .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-size: 0.85rem; color: #94a3b8; }
-        input, select, button { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; outline: none; }
-        button { background: #0284c7; font-weight: bold; cursor: pointer; border: none; margin-top: 10px; transition: 0.2s; }
-        button:hover { background: #0369a1; }
-        button:disabled { background: #475569; cursor: not-allowed; }
-        .progress-bar { width: 100%; background: #334155; border-radius: 6px; height: 10px; overflow: hidden; margin-top: 10px; }
-        .progress-fill { height: 100%; background: #38bdf8; width: 0%; transition: width 0.1s; }
+        :root {
+            --bg-primary: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #0f172a;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            color: var(--accent);
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .status-badge.connected { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .status-badge.disconnected { background: rgba(239, 68, 68, 0.15); color: var(--error); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: var(--accent);
+            color: #000;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 4px;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--accent-hover);
+            color: #fff;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .file-dropzone {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background: var(--bg-input);
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .file-dropzone:hover { border-color: var(--accent); }
+
+        .progress-wrapper {
+            margin-top: 10px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-input);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.15s ease;
+        }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h1>ProShare</h1>
-    <div id="status" class="status disconnected">Sunucuya bağlanılıyor...</div>
-
-    <div class="form-group">
-        <label>Cihaz Adınız</label>
-        <input type="text" id="deviceName" placeholder="Örn: Laptop">
-        <button id="btnRegister" onclick="registerDevice()">Cihazı Kaydet</button>
+<div class="container">
+    <div class="header">
+        <h1>ProShare</h1>
+        <p>Güvenli & Doğrudan Dosya Transferi</p>
     </div>
 
-    <div class="form-group">
-        <label>Ağdaki Cihazlar</label>
-        <select id="peerSelect">
-            <option value="">Cihaz seçin...</option>
-        </select>
+    <div id="statusBadge" class="status-badge disconnected">
+        <span class="dot"></span>
+        <span id="statusText">Sunucuya Bağlanılıyor...</span>
     </div>
 
-    <div class="form-group">
-        <label>Dosya Seç</label>
-        <input type="file" id="fileInput" disabled>
-        <button id="btnSend" onclick="sendFile()" disabled>Dosya Gönder</button>
-    </div>
+    <div class="form-section">
+        <div class="form-group">
+            <label>Cihaz Adı</label>
+            <input type="text" id="deviceName" placeholder="Örn: Benim Bilgisayarım">
+        </div>
 
-    <div class="progress-bar">
-        <div id="progressFill" class="progress-fill"></div>
+        <div class="form-group">
+            <label>Oda / Bağlantı Şifresi (Opsiyonel)</label>
+            <input type="password" id="devicePassword" placeholder="Erişim şifresi belirleyin">
+        </div>
+
+        <button id="btnRegister" onclick="registerDevice()">Cihazı Ağda Yayınla</button>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 8px 0;">
+
+        <div class="form-group">
+            <label>Ağdaki Aktif Cihazlar</label>
+            <select id="peerSelect" disabled>
+                <option value="">Önce cihazınızı yayınlayın...</option>
+            </select>
+        </div>
+
+        <div class="form-group" id="targetPassGroup" style="display: none;">
+            <label>Hedef Cihaz Şifresi</label>
+            <input type="password" id="targetPassword" placeholder="Cihazın şifresini girin">
+        </div>
+
+        <button id="btnConnect" onclick="connectToPeer()" disabled>Bağlan</button>
+
+        <div class="form-group">
+            <label>Gönderilecek Dosya</label>
+            <input type="file" id="fileInput" disabled>
+        </div>
+
+        <button id="btnSend" onclick="sendFile()" disabled>Dosyayı Gönder</button>
+
+        <div class="progress-wrapper">
+            <div class="progress-info">
+                <span>Aktarım Durumu</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+        </div>
     </div>
 </div>
 
 <script>
-    // Render üzerindeki Node.js WebSocket Sunucu Adresi
     const WS_URL = 'wss://proshare-smf8.onrender.com';
 
     let socket;
@@ -65,24 +249,21 @@
     const configuration = {
         iceServers: [
             { urls: 'stun:stun.l.google.com:19302' },
-            { urls: 'stun:stun1.l.google.com:19302' }
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' }
         ]
     };
 
-    function connectWebSocket() {
+    function initSocket() {
         socket = new WebSocket(WS_URL);
 
         socket.onopen = () => {
-            const statusEl = document.getElementById('status');
-            statusEl.innerText = '✅ Sunucuya Bağlandı';
-            statusEl.className = 'status connected';
+            updateStatus(true, 'Sunucuya Bağlandı');
         };
 
         socket.onclose = () => {
-            const statusEl = document.getElementById('status');
-            statusEl.innerText = '❌ Bağlantı Koptu (Yeniden Dener)';
-            statusEl.className = 'status disconnected';
-            setTimeout(connectWebSocket, 3000);
+            updateStatus(false, 'Bağlantı Koptu (Yeniden Dener)');
+            setTimeout(initSocket, 3000);
         };
 
         socket.onmessage = async (event) => {
@@ -90,6 +271,14 @@
 
             if (data.type === 'peers') {
                 updatePeerList(data.peers);
+            }
+
+            if (data.type === 'auth_result') {
+                if (data.status === 'ok') {
+                    startWebRTC(true);
+                } else {
+                    alert('Şifre hatalı veya cihaz erişilemiyor!');
+                }
             }
 
             if (data.type === 'offer') {
@@ -108,20 +297,36 @@
         };
     }
 
+    function updateStatus(isConnected, text) {
+        const badge = document.getElementById('statusBadge');
+        const statusText = document.getElementById('statusText');
+        statusText.innerText = text;
+        badge.className = 'status-badge ' + (isConnected ? 'connected' : 'disconnected');
+    }
+
     function registerDevice() {
         const nameInput = document.getElementById('deviceName');
-        if (!nameInput.value.trim()) return alert('Lütfen bir isim girin');
+        const passInput = document.getElementById('devicePassword');
         
+        if (!nameInput.value.trim()) return alert('Lütfen bir cihaz adı girin');
+
         myDeviceName = nameInput.value.trim();
-        socket.send(JSON.stringify({ type: 'register', name: myDeviceName }));
+        socket.send(JSON.stringify({
+            type: 'register',
+            name: myDeviceName,
+            password: passInput.value
+        }));
+
         nameInput.disabled = true;
+        passInput.disabled = true;
         document.getElementById('btnRegister').disabled = true;
+        document.getElementById('peerSelect').disabled = false;
     }
 
     function updatePeerList(peers) {
         const select = document.getElementById('peerSelect');
-        select.innerHTML = '<option value="">Cihaz seçin...</option>';
-        
+        select.innerHTML = '<option value="">Cihaz Seçin...</option>';
+
         peers.forEach(peer => {
             if (peer !== myDeviceName) {
                 const option = document.createElement('option');
@@ -134,13 +339,22 @@
         select.onchange = (e) => {
             selectedPeer = e.target.value;
             const hasPeer = Boolean(selectedPeer);
-            document.getElementById('fileInput').disabled = !hasPeer;
-            document.getElementById('btnSend').disabled = !hasPeer;
-            if (hasPeer) initWebRTC(true);
+            document.getElementById('btnConnect').disabled = !hasPeer;
+            document.getElementById('targetPassGroup').style.display = hasPeer ? 'block' : 'none';
         };
     }
 
-    function initWebRTC(isInitiator) {
+    function connectToPeer() {
+        if (!selectedPeer) return;
+        const password = document.getElementById('targetPassword').value;
+        socket.send(JSON.stringify({
+            type: 'auth_check',
+            target: selectedPeer,
+            password: password
+        }));
+    }
+
+    function startWebRTC(isInitiator) {
         peerConnection = new RTCPeerConnection(configuration);
 
         peerConnection.onicecandidate = (event) => {
@@ -156,7 +370,7 @@
         if (isInitiator) {
             dataChannel = peerConnection.createDataChannel('fileTransfer');
             setupDataChannel();
-            
+
             peerConnection.createOffer().then(offer => {
                 peerConnection.setLocalDescription(offer);
                 socket.send(JSON.stringify({
@@ -175,7 +389,7 @@
 
     async function handleOffer(data) {
         selectedPeer = data.from;
-        initWebRTC(false);
+        startWebRTC(false);
         await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
         const answer = await peerConnection.createAnswer();
         await peerConnection.setLocalDescription(answer);
@@ -188,6 +402,12 @@
     }
 
     function setupDataChannel() {
+        dataChannel.onopen = () => {
+            document.getElementById('fileInput').disabled = false;
+            document.getElementById('btnSend').disabled = false;
+            alert('Bağlantı kuruldu! Dosya gönderebilirsiniz.');
+        };
+
         let receivedBuffers = [];
         let receivedSize = 0;
         let fileInfo = null;
@@ -202,7 +422,7 @@
                 receivedSize += event.data.byteLength;
 
                 const percent = Math.round((receivedSize / fileInfo.size) * 100);
-                document.getElementById('progressFill').style.width = percent + '%';
+                updateProgress(percent);
 
                 if (receivedSize === fileInfo.size) {
                     const blob = new Blob(receivedBuffers);
@@ -211,7 +431,7 @@
                     a.href = url;
                     a.download = fileInfo.name;
                     a.click();
-                    alert('Dosya alındı: ' + fileInfo.name);
+                    alert('Dosya başarıyla indirildi: ' + fileInfo.name);
                 }
             }
         };
@@ -220,9 +440,7 @@
     function sendFile() {
         const fileInput = document.getElementById('fileInput');
         const file = fileInput.files[0];
-        if (!file || !dataChannel || dataChannel.readyState !== 'open') {
-            return alert('Bağlantı henüz hazır değil.');
-        }
+        if (!file || !dataChannel || dataChannel.readyState !== 'open') return;
 
         dataChannel.send(JSON.stringify({ name: file.name, size: file.size }));
 
@@ -235,7 +453,7 @@
             offset += e.target.result.byteLength;
 
             const percent = Math.round((offset / file.size) * 100);
-            document.getElementById('progressFill').style.width = percent + '%';
+            updateProgress(percent);
 
             if (offset < file.size) {
                 readSlice(offset);
@@ -250,8 +468,12 @@
         readSlice(0);
     }
 
-    // Uygulamayı Başlat
-    connectWebSocket();
+    function updateProgress(percent) {
+        document.getElementById('progressFill').style.width = percent + '%';
+        document.getElementById('progressPercent').innerText = percent + '%';
+    }
+
+    initSocket();
 </script>
 </body>
 </html>
