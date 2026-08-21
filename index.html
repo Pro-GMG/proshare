@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProShare</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Segoe UI',sans-serif;background:#f0f2f5;padding:16px}
+        .container{max-width:450px;margin:0 auto}
+        .header{background:linear-gradient(135deg,#1a1a2e,#0f3460);color:#fff;padding:18px;border-radius:14px;text-align:center;margin-bottom:14px}
+        .header h1{font-size:22px}
+        .header .status-row{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:6px;font-size:13px}
+        .status-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+        .status-dot.online{background:#10b981}
+        .status-dot.offline{background:#ef4444}
+        .status-dot.connecting{background:#f59e0b;animation:pulse 1s infinite}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+        .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+        .card h2{font-size:15px;font-weight:600;color:#1a1a2e;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+        .badge{background:#667eea;color:#fff;font-size:10px;padding:2px 10px;border-radius:12px;font-weight:400}
+        .name-box{background:linear-gradient(135deg,#1a1a2e,#2d1b69);color:#fff;padding:14px;border-radius:10px;text-align:center}
+        .name-box .label{font-size:10px;opacity:.5;text-transform:uppercase;letter-spacing:1px}
+        .name-box .name{font-size:20px;font-weight:700;font-family:monospace;margin-top:2px}
+        .name-box .ip{font-size:11px;opacity:.5;margin-top:2px;font-family:monospace}
+        .custom-input{display:flex;align-items:center;gap:8px;background:#f8f9fa;border:1px solid #ddd;border-radius:8px;padding:6px 12px;margin-bottom:6px}
+        .custom-input input{flex:1;border:none;background:transparent;padding:6px 0;font-size:13px;outline:none}
+        .custom-input button{padding:4px 12px;border:none;border-radius:6px;font-size:12px;cursor:pointer;background:#667eea;color:#fff}
+        .custom-input button:hover{background:#5a6fd6}
+        .connect-row{display:flex;gap:6px}
+        .connect-row input{flex:1;padding:8px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px;background:#fafafa}
+        .connect-row input:focus{outline:none;border-color:#667eea}
+        .connect-row button{padding:8px 16px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:#667eea;color:#fff}
+        .connect-row button:hover{background:#5a6fd6}
+        .btn-danger{background:#ef4444;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;width:100%;margin-top:6px}
+        .btn-danger:hover{background:#dc2626}
+        .password-toggle{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;font-size:13px;color:#4b5563}
+        .password-toggle input[type="checkbox"]{width:16px;height:16px;accent-color:#667eea;cursor:pointer}
+        .password-input{display:none;margin-top:4px}
+        .password-input.active{display:block}
+        .peer-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+        .peer-item{background:#e5e7eb;padding:3px 10px;border-radius:12px;font-size:12px;display:flex;align-items:center;gap:4px}
+        .upload-area{border:2px dashed #ddd;border-radius:8px;padding:20px;text-align:center;cursor:pointer;font-size:13px;color:#6b7280;transition:.3s}
+        .upload-area:hover{border-color:#667eea;background:#f8f9ff}
+        .upload-area.dragover{border-color:#667eea;background:#f0f2ff}
+        #fileInput{display:none}
+        .file-item{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#f8f9fa;border-radius:6px;margin-bottom:4px;font-size:13px}
+        .file-item .info{flex:1}
+        .file-item .info .name{font-weight:500}
+        .file-item .info .size{font-size:11px;color:#6b7280;margin-left:4px}
+        .file-item .info .from{font-size:10px;color:#667eea;margin-left:4px}
+        .file-item button{padding:3px 10px;border:none;border-radius:4px;background:#10b981;color:#fff;cursor:pointer;font-size:11px}
+        .file-item button:hover{background:#059669}
+        .empty-state{text-align:center;padding:20px;color:#9ca3af}
+        .empty-state .icon{font-size:28px}
+        .status-msg{padding:8px 12px;border-radius:8px;margin-top:8px;display:none;font-size:13px}
+        .status-msg.show{display:block}
+        .status-msg.success{background:#d1fae5;color:#065f46}
+        .status-msg.error{background:#fee2e2;color:#991b1b}
+        .status-msg.info{background:#dbeafe;color:#1e40af}
+        .tabs{display:flex;gap:4px;background:#f0f2f5;padding:4px;border-radius:10px;margin-bottom:12px}
+        .tab{flex:1;padding:6px 12px;border:none;background:transparent;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;color:#6b7280}
+        .tab.active{background:#fff;color:#1a1a2e;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+        .tab-content{display:none}
+        .tab-content.active{display:block}
+        .file-badge{background:#667eea;color:#fff;padding:0 8px;border-radius:10px;font-size:10px;margin-left:4px}
+        @media(max-width:480px){.connect-row{flex-direction:column}.connect-row button{width:100%}}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- HEADER -->
+    <div class="header">
+        <h1>📡 ProShare</h1>
+        <div class="status-row">
+            <span class="status-dot offline" id="statusDot"></span>
+            <span id="statusText">Bağlanıyor...</span>
+        </div>
+    </div>
+
+    <!-- BENİM ADIM -->
+    <div class="card">
+        <h2>👤 Benim Adım</h2>
+        <div class="name-box">
+            <div class="label">CİHAZ ADI</div>
+            <div class="name" id="myName">-</div>
+            <div class="ip" id="myIP">🌐 IP alınıyor...</div>
+        </div>
+
+        <div class="custom-input">
+            <input type="text" id="nameInput" placeholder="Yeni cihaz adı">
+            <button onclick="updateName()">Değiştir</button>
+        </div>
+
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid #eee;">
+            <div class="password-toggle">
+                <input type="checkbox" id="passwordToggle">
+                <span>🔒 Bağlantı şifresi <small style="color:#999;font-size:11px;">(isteğe bağlı)</small></span>
+            </div>
+            <div class="password-input" id="passwordInputArea">
+                <div class="custom-input">
+                    <input type="text" id="passwordInput" placeholder="Şifre belirleyin">
+                </div>
+                <div style="font-size:10px;color:#999;">Alıcı bu şifreyi girmeden bağlanamaz</div>
+            </div>
+        </div>
+
+        <div style="margin-top:8px;">
+            <span style="font-size:12px;color:#6b7280;">Ağdakiler:</span>
+            <span class="badge" id="peerCount">0</span>
+        </div>
+        <div class="peer-list" id="peerList">
+            <span style="color:#9ca3af;font-size:13px;">Henüz cihaz yok</span>
+        </div>
+    </div>
+
+    <!-- BAĞLAN -->
+    <div class="card">
+        <h2>🔗 Bağlan</h2>
+        <div class="connect-row">
+            <input type="text" id="targetName" placeholder="Cihaz adı">
+            <button id="connectBtn" onclick="connectToPeer()">Bağlan</button>
+        </div>
+        <div class="custom-input" style="margin-top:4px;">
+            <input type="password" id="connectPassword" placeholder="Şifre (gerekirse)">
+        </div>
+        <button class="btn-danger" onclick="disconnectAll()">⛔ Tümünü Kes</button>
+        <div id="connectStatus" class="status-msg"></div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('upload')">📤 Gönder</button>
+        <button class="tab" onclick="switchTab('download')">📥 Gelenler <span class="file-badge" id="fileBadge">0</span></button>
+    </div>
+
+    <!-- GÖNDER -->
+    <div id="uploadTab" class="tab-content active">
+        <div class="card">
+            <h2>📤 Dosya Gönder</h2>
+            <div class="upload-area" id="uploadArea">
+                <div style="font-size:32px;">📁</div>
+                <div>Tıkla veya <strong>sürükle</strong></div>
+            </div>
+            <input type="file" id="fileInput" multiple>
+            <div id="uploadStatus" class="status-msg"></div>
+        </div>
+    </div>
+
+    <!-- GELENLER -->
+    <div id="downloadTab" class="tab-content">
+        <div class="card">
+            <h2>📥 Gelen Dosyalar <span class="badge" id="fileCount">0</span></h2>
+            <div id="fileList">
+                <div class="empty-state">
+                    <div class="icon">📭</div>
+                    <h4>Henüz dosya yok</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Socket ve Mantık Kodu -->
+<script src="socket.js"></script>
+
+</body>
+</html>
