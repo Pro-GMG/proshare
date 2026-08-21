@@ -3,22 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ProShare - P2P Dosya Paylaşımı</title>
+    <title>ProShare - Internetsiz* Dosya Paylaşımı</title>
     <style>
         :root {
-            --bg-primary: #0f172a;
-            --bg-card: #1e293b;
-            --bg-input: #0f172a;
+            --bg-primary: #0b0f19;
+            --bg-card: #151c2c;
+            --bg-input: #0d121f;
             --accent: #38bdf8;
             --accent-hover: #0284c7;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
-            --border: #334155;
+            --border: #1e293b;
             --success: #10b981;
             --error: #ef4444;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         
         body {
             background-color: var(--bg-primary);
@@ -33,53 +33,78 @@
         .container {
             background: var(--bg-card);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 32px;
+            border-radius: 20px;
+            padding: 28px;
             width: 100%;
-            max-width: 460px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+            max-width: 480px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
         }
 
         .header {
             text-align: center;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         .header h1 {
             font-size: 1.8rem;
             color: var(--accent);
             letter-spacing: -0.5px;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .header p {
             color: var(--text-muted);
-            font-size: 0.875rem;
+            font-size: 0.85rem;
         }
 
         .status-badge {
-            display: inline-flex;
+            display: flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
-            padding: 6px 14px;
-            border-radius: 20px;
+            padding: 8px 16px;
+            border-radius: 30px;
             font-size: 0.8rem;
             font-weight: 600;
             margin-bottom: 20px;
-            width: 100%;
-            justify-content: center;
         }
 
-        .status-badge.connected { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
-        .status-badge.disconnected { background: rgba(239, 68, 68, 0.15); color: var(--error); border: 1px solid rgba(239, 68, 68, 0.3); }
+        .status-badge.connected { background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }
+        .status-badge.disconnected { background: rgba(239, 68, 68, 0.1); color: var(--error); border: 1px solid rgba(239, 68, 68, 0.2); }
 
         .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 
-        .form-section {
+        /* Sekme (Tab) Yapısı */
+        .tabs {
             display: flex;
-            flex-direction: column;
-            gap: 16px;
+            background: var(--bg-input);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
         }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--bg-card);
+            color: var(--accent);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: flex; flex-direction: column; gap: 16px; }
 
         .form-group {
             display: flex;
@@ -88,8 +113,8 @@
         }
 
         label {
-            font-size: 0.8rem;
-            font-weight: 600;
+            font-size: 0.75rem;
+            font-weight: 700;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -98,11 +123,11 @@
         input, select {
             width: 100%;
             padding: 12px;
-            border-radius: 8px;
+            border-radius: 10px;
             border: 1px solid var(--border);
             background: var(--bg-input);
             color: var(--text-main);
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             outline: none;
             transition: border-color 0.2s;
         }
@@ -111,44 +136,35 @@
             border-color: var(--accent);
         }
 
-        button {
+        button.btn-primary {
             width: 100%;
             padding: 12px;
-            border-radius: 8px;
+            border-radius: 10px;
             border: none;
             background: var(--accent);
             color: #000;
             font-weight: 700;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             cursor: pointer;
             transition: all 0.2s;
-            margin-top: 4px;
         }
 
-        button:hover:not(:disabled) {
+        button.btn-primary:hover:not(:disabled) {
             background: var(--accent-hover);
             color: #fff;
         }
 
         button:disabled {
-            opacity: 0.5;
+            opacity: 0.4;
             cursor: not-allowed;
         }
 
-        .file-dropzone {
-            border: 2px dashed var(--border);
-            border-radius: 8px;
-            padding: 20px;
-            text-align: center;
-            background: var(--bg-input);
-            cursor: pointer;
-            transition: border-color 0.2s;
-        }
-
-        .file-dropzone:hover { border-color: var(--accent); }
-
+        /* İlerleme Çubuğu */
         .progress-wrapper {
-            margin-top: 10px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
         }
 
         .progress-info {
@@ -156,16 +172,15 @@
             justify-content: space-between;
             font-size: 0.8rem;
             color: var(--text-muted);
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
 
         .progress-bar {
             width: 100%;
             height: 8px;
-            background: var(--bg-input);
+            background: var(--bg-card);
             border-radius: 4px;
             overflow: hidden;
-            border: 1px solid var(--border);
         }
 
         .progress-fill {
@@ -174,6 +189,53 @@
             width: 0%;
             transition: width 0.15s ease;
         }
+
+        /* Dosya Listesi (Alınanlar Sekmesi) */
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .file-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 260px;
+        }
+
+        .file-size {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            padding: 20px 0;
+        }
     </style>
 </head>
 <body>
@@ -181,7 +243,8 @@
 <div class="container">
     <div class="header">
         <h1>ProShare</h1>
-        <p>Güvenli & Doğrudan Dosya Transferi</p>
+        <p>Doğrudan P2P Dosya Aktarımı</p>
+        <p>*Çok az internet tüketir.</p>
     </div>
 
     <div id="statusBadge" class="status-badge disconnected">
@@ -189,23 +252,26 @@
         <span id="statusText">Sunucuya Bağlanılıyor...</span>
     </div>
 
-    <div class="form-section">
-        <div class="form-group">
-            <label>Cihaz Adı</label>
-            <input type="text" id="deviceName" placeholder="Örn: Benim Bilgisayarım">
+    <!-- Cihaz Kayıt Bölümü -->
+    <div class="form-group" style="margin-bottom: 16px;">
+        <label>Cihaz Kimliğiniz</label>
+        <div style="display: flex; gap: 8px;">
+            <input type="text" id="deviceName" placeholder="Cihaz Adı">
+            <input type="password" id="devicePassword" placeholder="Şifre (İsteğe bağlı)" style="width: 140px;">
         </div>
+        <button id="btnRegister" class="btn-primary" onclick="registerDevice()" style="margin-top: 8px;">Ağda Yayınla</button>
+    </div>
 
+    <!-- Sekme Butonları -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('sendTab', this)">📤 Gönderilenler</button>
+        <button class="tab-btn" onclick="switchTab('receiveTab', this)">📥 Alınanlar</button>
+    </div>
+
+    <!-- Gönderilenler Sekmesi -->
+    <div id="sendTab" class="tab-content active">
         <div class="form-group">
-            <label>Oda / Bağlantı Şifresi (Opsiyonel)</label>
-            <input type="password" id="devicePassword" placeholder="Erişim şifresi belirleyin">
-        </div>
-
-        <button id="btnRegister" onclick="registerDevice()">Cihazı Ağda Yayınla</button>
-
-        <hr style="border: 0; border-top: 1px solid var(--border); margin: 8px 0;">
-
-        <div class="form-group">
-            <label>Ağdaki Aktif Cihazlar</label>
+            <label>Hedef Cihaz Seçin</label>
             <select id="peerSelect" disabled>
                 <option value="">Önce cihazınızı yayınlayın...</option>
             </select>
@@ -213,26 +279,44 @@
 
         <div class="form-group" id="targetPassGroup" style="display: none;">
             <label>Hedef Cihaz Şifresi</label>
-            <input type="password" id="targetPassword" placeholder="Cihazın şifresini girin">
+            <input type="password" id="targetPassword" placeholder="Cihaz şifresini girin">
         </div>
 
-        <button id="btnConnect" onclick="connectToPeer()" disabled>Bağlan</button>
+        <button id="btnConnect" class="btn-primary" onclick="connectToPeer()" disabled>Bağlantı Kur</button>
 
         <div class="form-group">
             <label>Gönderilecek Dosya</label>
             <input type="file" id="fileInput" disabled>
         </div>
 
-        <button id="btnSend" onclick="sendFile()" disabled>Dosyayı Gönder</button>
+        <button id="btnSend" class="btn-primary" onclick="sendFile()" disabled>Dosyayı Gönder</button>
 
         <div class="progress-wrapper">
             <div class="progress-info">
-                <span>Aktarım Durumu</span>
-                <span id="progressPercent">0%</span>
+                <span>Gönderim Durumu</span>
+                <span id="sendProgressPercent">0%</span>
             </div>
             <div class="progress-bar">
-                <div id="progressFill" class="progress-fill"></div>
+                <div id="sendProgressFill" class="progress-fill"></div>
             </div>
+        </div>
+    </div>
+
+    <!-- Alınanlar Sekmesi -->
+    <div id="receiveTab" class="tab-content">
+        <div class="progress-wrapper">
+            <div class="progress-info">
+                <span>İndirme Durumu</span>
+                <span id="receiveProgressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div id="receiveProgressFill" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <label style="margin-top: 8px;">Alınan Dosya Geçmişi</label>
+        <div id="fileList" class="file-list">
+            <div class="empty-state">Henüz alınan dosya yok.</div>
         </div>
     </div>
 </div>
@@ -253,6 +337,14 @@
             { urls: 'stun:stun2.l.google.com:19302' }
         ]
     };
+
+    function switchTab(tabId, element) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        element.classList.add('active');
+    }
 
     function initSocket() {
         socket = new WebSocket(WS_URL);
@@ -422,16 +514,18 @@
                 receivedSize += event.data.byteLength;
 
                 const percent = Math.round((receivedSize / fileInfo.size) * 100);
-                updateProgress(percent);
+                updateReceiveProgress(percent);
 
                 if (receivedSize === fileInfo.size) {
                     const blob = new Blob(receivedBuffers);
                     const url = URL.createObjectURL(blob);
+                    
+                    addFileToList(fileInfo.name, fileInfo.size, url);
+                    
                     const a = document.createElement('a');
                     a.href = url;
                     a.download = fileInfo.name;
                     a.click();
-                    alert('Dosya başarıyla indirildi: ' + fileInfo.name);
                 }
             }
         };
@@ -453,7 +547,7 @@
             offset += e.target.result.byteLength;
 
             const percent = Math.round((offset / file.size) * 100);
-            updateProgress(percent);
+            updateSendProgress(percent);
 
             if (offset < file.size) {
                 readSlice(offset);
@@ -468,9 +562,33 @@
         readSlice(0);
     }
 
-    function updateProgress(percent) {
-        document.getElementById('progressFill').style.width = percent + '%';
-        document.getElementById('progressPercent').innerText = percent + '%';
+    function updateSendProgress(percent) {
+        document.getElementById('sendProgressFill').style.width = percent + '%';
+        document.getElementById('sendProgressPercent').innerText = percent + '%';
+    }
+
+    function updateReceiveProgress(percent) {
+        document.getElementById('receiveProgressFill').style.width = percent + '%';
+        document.getElementById('receiveProgressPercent').innerText = percent + '%';
+    }
+
+    function addFileToList(name, size, url) {
+        const list = document.getElementById('fileList');
+        const emptyState = list.querySelector('.empty-state');
+        if (emptyState) emptyState.remove();
+
+        const formattedSize = (size / (1024 * 1024)).toFixed(2) + ' MB';
+
+        const item = document.createElement('div');
+        item.className = 'file-item';
+        item.innerHTML = `
+            <div class="file-info">
+                <span class="file-name">${name}</span>
+                <span class="file-size">${formattedSize}</span>
+            </div>
+            <a href="${url}" download="${name}" style="color: var(--accent); font-weight: 600; text-decoration: none; font-size: 0.8rem;">İndir</a>
+        `;
+        list.prepend(item);
     }
 
     initSocket();
